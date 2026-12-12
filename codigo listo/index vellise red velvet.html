@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VELLISE — Galletas Artesanales</title>
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías Cormorant Garamond y Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    /**
+     * Configuración de paleta editorial para Vellise:
+     * - Blanco puro y azul real/cobalto para toda la marca
+     */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pure: '#FFFFFF',
+            cobalt: '#2949B8',
+            navy: '#1D358A',
+            ice: '#EBF0FF',
+            skytint: '#DCE5FF',
+          },
+          fontFamily: {
+            seriftitle: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --pure: #FFFFFF;
+      --cobalt: #2949B8;
+      --navy: #1D358A;
+      --ice: #EBF0FF;
+      --skytint: #DCE5FF;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      background-color: var(--pure);
+      color: var(--navy);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    .backdrop-blur-xs {
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    /* Compensación superior para el encabezado fijo + safe-area-inset */
+    body.has-fixed-header {
+      padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (min-width: 640px) {
+      body.has-fixed-header {
+        padding-top: calc(5rem + env(safe-area-inset-top, 0px));
+      }
+    }
+
+    #main-header {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    /* Bloque triple VELLISE grueso ("gordito"), de lado a lado, semipegado y sin sombras */
+    .hero-wordmark-stack {
+      position: relative;
+      z-index: 20;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-stretch: expanded;
+      line-height: 0.82;
+      letter-spacing: -0.055em;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.06rem;
+      width: 100%;
+      max-width: 100%;
+      box-shadow: none;
+      text-shadow: none;
+      filter: none;
+    }
+
+    .hero-wordmark-line {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-size: clamp(3.15rem, 19.6vw, 11.25rem);
+      -webkit-text-stroke: clamp(1.8px, 0.55vw, 4.6px) currentColor;
+      paint-order: stroke fill;
+      box-shadow: none;
+      text-shadow: none;
+      filter: none;
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+
+    .hero-wordmark-line[data-vellise-line="0"].is-entering {
+      opacity: 0;
+      transform: translate3d(-28px, 14px, 0) scale(0.97);
+    }
+
+    .hero-wordmark-line[data-vellise-line="1"].is-entering {
+      opacity: 0;
+      transform: translate3d(28px, 14px, 0) scale(0.97);
+    }
+
+    .hero-wordmark-line[data-vellise-line="2"].is-entering {
+      opacity: 0;
+      transform: translate3d(-28px, 14px, 0) scale(0.97);
+    }
+
+    @media (min-width: 640px) {
+      .hero-wordmark-line[data-vellise-line="0"].is-entering {
+        transform: translate3d(-44px, 18px, 0) scale(0.97);
+      }
+      .hero-wordmark-line[data-vellise-line="1"].is-entering {
+        transform: translate3d(44px, 18px, 0) scale(0.97);
+      }
+      .hero-wordmark-line[data-vellise-line="2"].is-entering {
+        transform: translate3d(-44px, 18px, 0) scale(0.97);
+      }
+    }
+
+    .hero-wordmark-line.is-scrolling {
+      transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (min-width: 640px) {
+      .hero-wordmark-stack {
+        gap: 0.1rem;
+      }
+    }
+
+    /* Contenedor circular estático y limpio sin rotación ni sombras debajo */
+    .cookie-static-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      box-shadow: none;
+      filter: none;
+      overflow: hidden;
+      transform: none;
+      animation: none;
+    }
+
+    .cookie-cutout-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      display: block;
+      box-shadow: none;
+      filter: none;
+      transform: none;
+      animation: none;
+    }
+
+    /* Vistas independientes */
+    .view-section {
+      display: none;
+      opacity: 0;
+      width: 100%;
+      overflow-x: clip;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: viewFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Botón píldora con indicador circular y área táctil cómoda */
+    .pill-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: 42px;
+      border-radius: 9999px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pill-cta:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    .clean-input {
+      width: 100%;
+      min-height: 44px;
+      background-color: var(--pure);
+      border: 1.5px solid rgba(41, 73, 184, 0.22);
+      border-radius: 1rem;
+      padding: 0.85rem 1.1rem;
+      color: var(--navy);
+      font-size: 16px;
+      transition: border-color 0.25s ease;
+    }
+
+    @media (min-width: 640px) {
+      .clean-input {
+        font-size: 0.925rem;
+      }
+    }
+
+    .clean-input::placeholder {
+      color: rgba(29, 53, 138, 0.45);
+    }
+
+    .clean-input:focus {
+      outline: none;
+      border-color: var(--cobalt);
+    }
+
+    /* Soporte de safe-area en cajones laterales y toast */
+    #menu-drawer {
+      padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(1.25rem + env(safe-area-inset-left, 0px));
+    }
+
+    #cart-drawer {
+      padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      padding-right: calc(1.25rem + env(safe-area-inset-right, 0px));
+    }
+
+    @media (min-width: 640px) {
+      #menu-drawer {
+        padding-top: calc(2rem + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+        padding-left: calc(1.75rem + env(safe-area-inset-left, 0px));
+      }
+
+      #cart-drawer {
+        padding-top: calc(2rem + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+        padding-right: calc(2rem + env(safe-area-inset-right, 0px));
+      }
+    }
+
+    #toast-notification {
+      bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      right: calc(1rem + env(safe-area-inset-right, 0px));
+      left: calc(1rem + env(safe-area-inset-left, 0px));
+    }
+
+    @media (min-width: 640px) {
+      #toast-notification {
+        left: auto;
+        bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+        right: calc(1.5rem + env(safe-area-inset-right, 0px));
+      }
+    }
+
+    /* Resaltado tenue e indicador para la sección activa en el Índice */
+    .nav-item {
+      border: 1px solid transparent;
+    }
+
+    .nav-item.is-active {
+      background-color: var(--ice);
+      border-color: rgba(41, 73, 184, 0.28);
+      box-shadow: inset 3px 0 0 var(--cobalt);
+    }
+
+    .nav-item .nav-active-dot {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .nav-item.is-active .nav-active-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--pure);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(41, 73, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="has-fixed-header bg-pure text-navy min-h-screen flex flex-col justify-between selection:bg-cobalt selection:text-pure">
+
+  <!-- ========================================================================
+       ENCABEZADO FIJO: ÍNDICE (IZQUIERDA), VELLISE (CENTRO) Y CARRITO (DERECHA)
+       ======================================================================== -->
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-40 w-full bg-pure/95 backdrop-blur-md border-b border-cobalt/12 transition-all duration-300">
+    <div class="w-full max-w-none px-4 sm:px-8 lg:px-14 h-16 sm:h-20 grid grid-cols-3 items-center">
+      <div class="flex items-center justify-start min-w-0">
+        <button
+          id="open-menu-btn"
+          type="button"
+          aria-label="Abrir menú índice de tres líneas"
+          class="group inline-flex items-center justify-center gap-2.5 min-h-[42px] min-w-[42px] py-2 px-3 rounded-full border border-cobalt/20 hover:bg-ice text-navy transition-colors focus:outline-none cursor-pointer"
+        >
+          <span class="w-5 flex flex-col justify-center gap-[4px]">
+            <span class="block h-[2px] w-full bg-navy rounded-full transition-transform duration-300 group-hover:translate-x-0.5"></span>
+            <span class="block h-[2px] w-3.5 bg-cobalt rounded-full transition-all duration-300 group-hover:w-full"></span>
+            <span class="block h-[2px] w-full bg-navy rounded-full transition-transform duration-300 group-hover:translate-x-0.5"></span>
+          </span>
+          <span class="hidden sm:inline text-xs font-semibold uppercase tracking-[0.14em] text-navy">Índice</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-center">
+        <button
+          type="button"
+          data-nav="portada"
+          class="font-seriftitle font-bold text-xl min-[360px]:text-2xl sm:text-3xl tracking-tight text-navy hover:text-cobalt transition-colors focus:outline-none text-center leading-none min-h-[42px] px-2 cursor-pointer"
+        >
+          VELLISE
+        </button>
+      </div>
+
+      <div class="flex items-center justify-end min-w-0">
+        <button
+          id="open-cart-btn"
+          type="button"
+          aria-label="Abrir carrito de compras"
+          class="group inline-flex items-center justify-center gap-2 min-h-[42px] min-w-[42px] py-2 px-3 rounded-full bg-ice hover:bg-skytint text-navy transition-colors focus:outline-none cursor-pointer"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />
+          </svg>
+          <span
+            id="cart-badge"
+            class="min-w-[20px] h-5 px-1.5 rounded-full bg-cobalt text-pure text-[11px] font-bold flex items-center justify-center"
+          >
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       VISTAS INDEPENDIENTES DE LA APLICACIÓN
+       ======================================================================== -->
+  <main class="flex-1">
+
+    <!-- ==================== VISTA 1: INICIO ==================== -->
+    <section id="view-portada" class="view-section active">
+      <div class="bg-pure pt-4 pb-12 sm:pt-6 sm:pb-16 px-2 sm:px-4 overflow-hidden">
+        <div class="w-full max-w-6xl mx-auto flex flex-col items-center">
+          <div id="hero-triple-vellise-container" class="relative w-full flex flex-col items-center justify-center">
+            <!-- Triple VELLISE grueso ("gordito"), de lado a lado, semipegado, sin sombras y por encima de la galleta -->
+            <div aria-hidden="true" class="hero-wordmark-stack text-cobalt select-none">
+              <div data-vellise-line="0" class="hero-wordmark-line">VELLISE</div>
+              <div data-vellise-line="1" class="hero-wordmark-line">VELLISE</div>
+              <div data-vellise-line="2" class="hero-wordmark-line">VELLISE</div>
+            </div>
+
+            <!-- Galleta Cookie Classic grande por detrás de la palabra y con su primer quinto bajo la última línea -->
+            <div class="relative z-10 -mt-8 sm:-mt-12 lg:-mt-14 flex items-center justify-center">
+              <div class="cookie-static-wrap w-52 h-52 min-[380px]:w-60 min-[380px]:h-60 sm:w-72 sm:h-72 lg:w-80 lg:h-80">
+                <img
+                  id="classic-photo-source"
+                  src="978a8514e07e8edca766cd2b208033fc.jpg"
+                  alt="Galleta artesanal Cookie Classic"
+                  aria-hidden="true"
+                  class="hidden"
+                />
+                <img
+                  id="redvelvet-photo-source"
+                  src="download (18).jpeg"
+                  alt="Galleta artesanal Red Velvet"
+                  aria-hidden="true"
+                  class="hidden"
+                />
+                <canvas
+                  data-cookie-canvas="classic"
+                  width="600"
+                  height="600"
+                  aria-label="Galleta artesanal Cookie Classic recortada en círculo"
+                  class="cookie-cutout-canvas"
+                ></canvas>
+              </div>
+            </div>
+
+            <!-- Lema y botón principal en Inicio -->
+            <div class="relative z-10 mt-5 sm:mt-6 px-4 text-center flex flex-col items-center gap-3.5">
+              <p class="text-xs sm:text-sm font-medium text-navy/80 tracking-wide">
+                Horneadas con cariño, servidas con alegría
+              </p>
+              <button
+                type="button"
+                data-nav="productos"
+                class="pill-cta px-6 py-2.5 bg-cobalt hover:bg-navy text-pure text-xs sm:text-sm"
+              >
+                <span class="w-2.5 h-2.5 rounded-full bg-pure"></span>
+                <span>Pedir ahora</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bloque editorial inferior en Inicio: Cómo se hacen, Tamaños y gramos, y Por qué cuesta lo que cuesta -->
+          <div class="w-full max-w-4xl mx-auto mt-10 sm:mt-14 px-2 sm:px-0">
+            <div class="space-y-6">
+              <!-- 1. Cómo se van haciendo nuestras galletas -->
+              <article class="p-5 sm:p-8 rounded-3xl bg-ice/75 border border-cobalt/15">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-cobalt/15">
+                  <div>
+                    <span class="block text-[11px] font-bold uppercase tracking-[0.2em] text-cobalt">
+                      Proceso Artesanal
+                    </span>
+                    <h2 class="font-seriftitle font-bold text-2xl sm:text-3xl text-navy mt-0.5">
+                      ¿Cuál es el proceso de nuestras galletas?
+                    </h2>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-pure border border-cobalt/15 text-[11px] font-semibold text-navy">
+                    Lotes pequeños diarios
+                  </span>
+                </div>
+
+                <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                  <div class="p-4 rounded-2xl bg-pure border border-cobalt/12 space-y-1.5">
+                    <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-cobalt">01 &bull; Cremado lento</span>
+                    <h3 class="font-seriftitle font-bold text-lg text-navy">Mezcla equilibrada</h3>
+                    <p class="text-xs text-navy/80 leading-relaxed">
+                      Cremamos mantequilla fresca con azúcares seleccionados e incorporamos harina tamizada y trozos de chocolate sin sobrebatir para conservar suavidad.
+                    </p>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-pure border border-cobalt/12 space-y-1.5">
+                    <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-cobalt">02 &bull; Refrigeración</span>
+                    <h3 class="font-seriftitle font-bold text-lg text-navy">Reposo en frío para dar forma y altura</h3>
+                    <p class="text-xs text-navy/80 leading-relaxed">
+                      La masa formada reposa en refrigeración para afirmar la mantequilla y lograr que cada galleta quede gordita, alta y perfectamente circular al hornearse.
+                    </p>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-pure border border-cobalt/12 space-y-1.5">
+                    <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-cobalt">03 &bull; Horneado y reposo</span>
+                    <h3 class="font-seriftitle font-bold text-lg text-navy">Horneado exacto y asentamiento de textura</h3>
+                    <p class="text-xs text-navy/80 leading-relaxed">
+                      Horneamos de forma controlada para dorar el borde manteniendo el centro suave y fundente, seguido de un reposo fuera del horno para que asiente su estructura y sabor antes de empacarse.
+                    </p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- 2. Tamaños y gramos + 3. Por qué cuesta lo que cuesta -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Tamaños y gramos -->
+                <article class="p-6 sm:p-7 rounded-3xl bg-pure border border-cobalt/15 flex flex-col justify-between space-y-4">
+                  <div class="space-y-2">
+                    <span class="block text-[11px] font-bold uppercase tracking-[0.2em] text-cobalt">
+                      Porción Generosa
+                    </span>
+                    <h2 class="font-seriftitle font-bold text-2xl sm:text-3xl text-navy">
+                      Tamaños y gramos
+                    </h2>
+                    <p class="text-xs sm:text-sm text-navy/80 leading-relaxed">
+                      Nuestras galletas están pensadas como un postre completo de estilo artesanal, con volumen y peso real en cada pieza.
+                    </p>
+                  </div>
+
+                  <div class="p-3.5 rounded-2xl bg-ice border border-cobalt/12">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-cobalt">Gramaje por pieza</span>
+                    <span class="mt-1 block font-seriftitle font-bold text-xl text-navy">100 g</span>
+                    <span class="block text-[11px] text-navy/70">Peso neto artesanal</span>
+                  </div>
+
+                  <p class="text-[11px] text-navy/80 pt-2 border-t border-cobalt/12 leading-relaxed">
+                    Consulta el precio por pieza de cada sabor.
+                    <button
+                      type="button"
+                      data-nav="precios"
+                      class="inline-flex items-center gap-1 font-bold text-cobalt hover:text-navy underline underline-offset-2 decoration-cobalt/50 hover:decoration-navy transition-colors cursor-pointer"
+                    >
+                      <span>Ver precios &rarr;</span>
+                    </button>
+                  </p>
+                </article>
+
+                <!-- Por qué cuesta lo que cuesta -->
+                <article class="p-6 sm:p-7 rounded-3xl bg-ice/60 border border-cobalt/15 flex flex-col justify-between space-y-4">
+                  <div class="space-y-2">
+                    <span class="block text-[11px] font-bold uppercase tracking-[0.2em] text-cobalt">
+                      Calidad Transparente
+                    </span>
+                    <h2 class="font-seriftitle font-bold text-2xl sm:text-3xl text-navy">
+                      ¿Por qué estos costos de nuestras galletas?
+                    </h2>
+                    <p class="text-xs sm:text-sm text-navy/80 leading-relaxed">
+                      El precio de nuestras galletas refleja el esfuerzo y la dedicación detrás de cada una: no son hechas en serie ni de forma industrial, sino preparadas con cuidado desde el primer paso. Además, utilizamos ingredientes de buena calidad y buscamos mantener un precio justo que permita disfrutarlas en cualquier momento.
+                    </p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 2: PRODUCTOS (CATÁLOGO GENERAL - COOKIE CLASSIC + RED VELVET) ==================== -->
+    <section id="view-productos" class="view-section bg-pure py-12 sm:py-20 px-5 sm:px-8">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center max-w-xl mx-auto">
+          <span class="inline-block px-4 py-1 rounded-full bg-ice text-cobalt text-xs font-bold uppercase tracking-widest">
+            Catálogo Vellise
+          </span>
+          <h1 class="mt-3 font-seriftitle font-bold text-4xl sm:text-5xl text-navy">
+            Nuestros Productos
+          </h1>
+          <p class="mt-2.5 text-sm text-navy/75">
+            Elige tus galletas artesanales y agrégalas al carrito para continuar al pago por WhatsApp.
+          </p>
+        </div>
+
+        <div class="mt-12 space-y-8">
+          <!-- Cookie Classic (Chispas de Chocolate) -->
+          <article class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center p-6 rounded-3xl bg-ice/75 border border-cobalt/15">
+            <div class="md:col-span-4 flex justify-center">
+              <div class="w-44 h-44 rounded-full bg-pure flex items-center justify-center p-2.5 border border-cobalt/15">
+                <div class="cookie-static-wrap w-full h-full">
+                  <canvas
+                    data-cookie-canvas="classic"
+                    width="600"
+                    height="600"
+                    aria-label="Cookie Classic recortada en círculo"
+                    class="cookie-cutout-canvas"
+                  ></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="md:col-span-8 space-y-4 text-center md:text-left">
+              <span class="inline-block px-3 py-0.5 rounded-full bg-skytint text-navy text-[11px] font-bold uppercase tracking-wider">
+                Clásica
+              </span>
+              <h2 class="font-seriftitle font-bold text-2xl sm:text-3xl text-navy">Cookie Classic</h2>
+              <p class="text-xs sm:text-sm text-navy/80 leading-relaxed">
+                Galleta suave por dentro y dorada por fuera, elaborada con mantequilla, vainilla y chispas de chocolate.
+              </p>
+
+              <div class="pt-3 border-t border-cobalt/15 flex flex-col sm:flex-row flex-wrap items-center justify-center md:justify-between gap-4">
+                <div>
+                  <span id="cat-tier-classic" class="block text-[11px] font-bold uppercase tracking-wider text-cobalt">
+                    Porción individual (100 g) · $35 MXN c/u
+                  </span>
+                  <div class="flex items-baseline justify-center md:justify-start gap-2">
+                    <span id="cat-subtotal-classic" class="font-seriftitle font-bold text-2xl text-navy">
+                      $35 <span class="text-xs font-sans font-semibold">MXN</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 w-full sm:w-auto">
+                  <div class="inline-flex items-center rounded-full border border-cobalt/25 bg-pure px-1.5 py-0.5">
+                    <button type="button" data-action="cat-qty" data-product="classic" data-delta="-1" aria-label="Disminuir cantidad de Cookie Classic" class="w-9 h-9 rounded-full hover:bg-ice font-bold text-navy cursor-pointer">&minus;</button>
+                    <span id="cat-qty-classic" class="w-8 text-center font-bold text-sm text-navy">1</span>
+                    <button type="button" data-action="cat-qty" data-product="classic" data-delta="1" aria-label="Aumentar cantidad de Cookie Classic" class="w-9 h-9 rounded-full hover:bg-ice font-bold text-navy cursor-pointer">+</button>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-action="add-cat"
+                    data-product="classic"
+                    class="pill-cta justify-center px-5 py-2.5 bg-cobalt hover:bg-navy text-pure text-xs"
+                  >
+                    <span class="w-2 h-2 rounded-full bg-pure"></span>
+                    <span>Agregar al carrito</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Red Velvet -->
+          <article class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center p-6 rounded-3xl bg-ice/75 border border-cobalt/15">
+            <div class="md:col-span-4 flex justify-center">
+              <div class="w-44 h-44 rounded-full bg-pure flex items-center justify-center p-2.5 border border-cobalt/15">
+                <div class="cookie-static-wrap w-full h-full">
+                  <canvas
+                    data-cookie-canvas="redvelvet"
+                    width="600"
+                    height="600"
+                    aria-label="Galleta artesanal Red Velvet recortada en círculo"
+                    class="cookie-cutout-canvas"
+                  ></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="md:col-span-8 space-y-4 text-center md:text-left">
+              <span class="inline-block px-3 py-0.5 rounded-full bg-skytint text-navy text-[11px] font-bold uppercase tracking-wider">
+                Especialidad
+              </span>
+              <h2 class="font-seriftitle font-bold text-2xl sm:text-3xl text-navy">Red Velvet</h2>
+              <p class="text-xs sm:text-sm text-navy/80 leading-relaxed">
+                Galleta suave de terciopelo con un toque de cacao y trozos de chocolate blanco que contrastan en cada mordida.
+              </p>
+
+              <div class="pt-3 border-t border-cobalt/15 flex flex-col sm:flex-row flex-wrap items-center justify-center md:justify-between gap-4">
+                <div>
+                  <span class="block text-[11px] font-bold uppercase tracking-wider text-cobalt">
+                    Porción individual (100 g) · $40 MXN c/u
+                  </span>
+                  <div class="flex items-baseline justify-center md:justify-start gap-2">
+                    <span id="cat-subtotal-redvelvet" class="font-seriftitle font-bold text-2xl text-navy">
+                      $40 <span class="text-xs font-sans font-semibold">MXN</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 w-full sm:w-auto">
+                  <div class="inline-flex items-center rounded-full border border-cobalt/25 bg-pure px-1.5 py-0.5">
+                    <button type="button" data-action="cat-qty" data-product="redvelvet" data-delta="-1" aria-label="Disminuir cantidad de Red Velvet" class="w-9 h-9 rounded-full hover:bg-ice font-bold text-navy cursor-pointer">&minus;</button>
+                    <span id="cat-qty-redvelvet" class="w-8 text-center font-bold text-sm text-navy">1</span>
+                    <button type="button" data-action="cat-qty" data-product="redvelvet" data-delta="1" aria-label="Aumentar cantidad de Red Velvet" class="w-9 h-9 rounded-full hover:bg-ice font-bold text-navy cursor-pointer">+</button>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-action="add-cat"
+                    data-product="redvelvet"
+                    class="pill-cta justify-center px-5 py-2.5 bg-cobalt hover:bg-navy text-pure text-xs"
+                  >
+                    <span class="w-2 h-2 rounded-full bg-pure"></span>
+                    <span>Agregar al carrito</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 3: PRECIOS ==================== -->
+    <section id="view-precios" class="view-section bg-pure py-10 sm:py-20 px-4 sm:px-8">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center max-w-xl mx-auto">
+          <span class="inline-block px-4 py-1 rounded-full bg-ice text-cobalt text-xs font-bold uppercase tracking-widest">
+            Tarifas por Pieza
+          </span>
+          <h1 class="mt-3 font-seriftitle font-bold text-3xl min-[380px]:text-4xl sm:text-5xl text-navy">
+            Precios
+          </h1>
+          <p class="mt-2.5 text-sm text-navy/75">
+            Consulta el precio por pieza de nuestras galletas artesanales.
+          </p>
+        </div>
+
+        <div class="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Tarjeta Cookie Classic -->
+          <article class="p-6 sm:p-7 rounded-3xl bg-ice/75 border border-cobalt/15 flex flex-col justify-between space-y-5">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-skytint text-navy text-[11px] font-bold uppercase tracking-wider">
+                  Clásica
+                </span>
+                <span class="text-xs font-semibold text-cobalt">100 g por pieza</span>
+              </div>
+              <h2 class="font-seriftitle font-bold text-2xl sm:text-3xl text-navy">Cookie Classic</h2>
+              <p class="text-xs text-navy/80 leading-relaxed">
+                Mantequilla pura, vainilla natural y chispas de chocolate deliciosas.
+              </p>
+            </div>
+
+            <div class="space-y-2.5 pt-2 border-t border-cobalt/15">
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-pure border border-cobalt/12">
+                <div>
+                  <span class="block font-bold text-xs text-navy">1 Pieza Individual</span>
+                  <span class="block text-[11px] text-navy/65">Porción personal (100 g)</span>
+                </div>
+                <span class="font-seriftitle font-bold text-xl text-navy">$35 <span class="text-[11px] font-sans font-semibold">MXN</span></span>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <button
+                type="button"
+                data-nav="productos"
+                class="pill-cta w-full justify-center px-5 py-2.5 bg-cobalt hover:bg-navy text-pure text-xs"
+              >
+                <span class="w-2 h-2 rounded-full bg-pure"></span>
+                <span>Ir a Productos</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Tarjeta Red Velvet -->
+          <article class="p-6 sm:p-7 rounded-3xl bg-ice/75 border border-cobalt/15 flex flex-col justify-between space-y-5">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-skytint text-navy text-[11px] font-bold uppercase tracking-wider">
+                  Especialidad
+                </span>
+                <span class="text-xs font-semibold text-cobalt">100 g por pieza</span>
+              </div>
+              <h2 class="font-seriftitle font-bold text-2xl sm:text-3xl text-navy">Red Velvet</h2>
+              <p class="text-xs text-navy/80 leading-relaxed">
+                Suave masa con toque de cacao y trozos de chocolate blanco.
+              </p>
+            </div>
+
+            <div class="space-y-2.5 pt-2 border-t border-cobalt/15">
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-pure border border-cobalt/12">
+                <div>
+                  <span class="block font-bold text-xs text-navy">1 Pieza Individual</span>
+                  <span class="block text-[11px] text-navy/65">Porción personal (100 g)</span>
+                </div>
+                <span class="font-seriftitle font-bold text-xl text-navy">$40 <span class="text-[11px] font-sans font-semibold">MXN</span></span>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <button
+                type="button"
+                data-nav="productos"
+                class="pill-cta w-full justify-center px-5 py-2.5 bg-cobalt hover:bg-navy text-pure text-xs"
+              >
+                <span class="w-2 h-2 rounded-full bg-pure"></span>
+                <span>Ir a Productos</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 4: RECOMENDACIONES ==================== -->
+    <section id="view-recomendaciones" class="view-section bg-pure py-10 sm:py-20 px-4 sm:px-8">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto">
+          <span class="inline-block px-4 py-1 rounded-full bg-ice text-cobalt text-xs font-bold uppercase tracking-widest">
+            Guía Práctica de Pedidos
+          </span>
+          <h1 class="mt-3 font-seriftitle font-bold text-3xl min-[380px]:text-4xl sm:text-5xl text-navy">
+            Recomendaciones
+          </h1>
+          <p class="mt-2.5 text-sm text-navy/75">
+            Todo lo que conviene tomar en cuenta para apartar tus galletas, pedir envío en Lomas de Cocoyoc y cerrar tu compra por WhatsApp.
+          </p>
+        </div>
+
+        <div class="mt-10 sm:mt-12 space-y-6">
+          <article class="p-6 sm:p-8 rounded-3xl bg-ice/75 border border-cobalt/15 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-cobalt">01 &bull; Anticipación y Existencia</span>
+              <span class="px-3 py-1 rounded-full bg-pure border border-cobalt/15 text-[11px] font-semibold text-navy">
+                Sugerido: 1 semana antes
+              </span>
+            </div>
+            <h2 class="font-seriftitle font-bold text-2xl sm:text-3xl text-navy">
+              Pide con una semana de anticipación para mayor seguridad
+            </h2>
+            <p class="text-xs sm:text-sm text-navy/80 leading-relaxed">
+              Como horneamos en lotes cuidados y con tiempos de reposo artesanal, te recomendamos comprar tu galleta con <strong>una semana de anticipación</strong> para mayor seguridad de la existencia del producto. Aun así, si se te antoja hoy mismo, <strong>de todas formas existe la posibilidad de que haya disponibilidad en el momento</strong>; solo consúltalo por WhatsApp.
+            </p>
+          </article>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <article class="p-6 sm:p-7 rounded-3xl bg-pure border border-cobalt/15 flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <span class="block text-[11px] font-extrabold uppercase tracking-widest text-cobalt">02 &bull; Entrega Local</span>
+                <h2 class="font-seriftitle font-bold text-2xl text-navy">
+                  Servicio a domicilio en Lomas de Cocoyoc
+                </h2>
+                <p class="text-xs sm:text-sm text-navy/80 leading-relaxed">
+                  Contamos con servicio a domicilio dentro de <strong>Lomas de Cocoyoc</strong> por <strong>$15 MXN adicionales</strong> sobre tu pedido.
+                </p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-ice border border-cobalt/12 flex items-center justify-between">
+                <span class="text-xs font-semibold text-navy">Envío en Lomas de Cocoyoc</span>
+                <span class="font-seriftitle font-bold text-xl text-navy">+$15 <span class="text-xs font-sans font-semibold">MXN</span></span>
+              </div>
+            </article>
+
+            <article class="p-6 sm:p-7 rounded-3xl bg-ice/60 border border-cobalt/15 flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <span class="block text-[11px] font-extrabold uppercase tracking-widest text-cobalt">03 &bull; Confirmación Rápida</span>
+                <h2 class="font-seriftitle font-bold text-2xl text-navy">
+                  Pago y pedido directo por WhatsApp
+                </h2>
+                <p class="text-xs sm:text-sm text-navy/80 leading-relaxed">
+                  El pago se coordina mediante <strong>WhatsApp</strong>: al dar clic en pagar, la página te manda directo a WhatsApp con un <strong>mensaje ya armado</strong> con el resumen de tu pedido listo para enviar.
+                </p>
+              </div>
+              <div class="pt-1 flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  data-nav="productos"
+                  class="pill-cta px-5 py-2.5 bg-cobalt hover:bg-navy text-pure text-xs"
+                >
+                  <span class="w-2 h-2 rounded-full bg-pure"></span>
+                  <span>Ir a Productos</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 5: SOBRE NOSOTROS ==================== -->
+    <section id="view-nosotros" class="view-section bg-pure py-10 sm:py-20 px-4 sm:px-8">
+      <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
+        <div class="lg:col-span-7 space-y-4 sm:space-y-5 text-center lg:text-left">
+          <span class="inline-block px-4 py-1 rounded-full bg-ice text-cobalt text-xs font-bold uppercase tracking-widest">
+            Dos personas, quince años y un primer proyecto horneado juntos
+          </span>
+          <h1 class="font-seriftitle font-bold text-3xl min-[380px]:text-4xl sm:text-5xl text-navy leading-tight">
+            No es solo una galleta: es lo que decidimos construir juntos a los quince.
+          </h1>
+          <p class="text-sm sm:text-base text-navy/85 leading-relaxed">
+            <strong>Vellise</strong> nació de una idea compartida en pareja y de las ganas genuinas de levantar un proyecto propio. Tenemos quince años y este es nuestro primer emprendimiento, construido paso a paso, aprendiendo en el camino y cuidando cada proceso con seriedad.
+          </p>
+          <p class="text-sm sm:text-base text-navy/85 leading-relaxed">
+            Antes de llegar aquí hubo muchas pruebas, ajustes y primeras hornadas que compartimos con nuestros amigos. Ver su reacción al probar aquellas primeras galletas nos dio la certeza de que la relación, la constancia y la visión detrás de la marca valían la pena.
+          </p>
+          <p class="text-sm sm:text-base text-navy/85 leading-relaxed">
+            Tenemos quince años, y justamente por eso no damos nada por hecho ni dejamos detalles al azar. Cada galleta refleja el compromiso, la paciencia y el orgullo de una pareja que cree en lo que hace.
+          </p>
+          <div class="space-y-1.5">
+            <p class="text-xs sm:text-sm font-semibold text-cobalt">
+              Gracias por ser parte de este inicio. Descubre nuestras galletas y acompáñanos en el crecimiento de Vellise.
+            </p>
+            <p class="font-seriftitle italic font-bold text-lg sm:text-xl text-navy">
+              Una galleta, mil recuerdos.
+            </p>
+          </div>
+
+          <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-3">
+            <button
+              type="button"
+              data-nav="productos"
+              class="pill-cta px-6 py-2.5 bg-cobalt hover:bg-navy text-pure text-xs sm:text-sm"
+            >
+              <span class="w-2 h-2 rounded-full bg-pure"></span>
+              <span>Explorar productos</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <figure class="w-full max-w-sm p-3.5 sm:p-4 rounded-3xl bg-ice/75 border border-cobalt/15">
+            <div class="overflow-hidden rounded-2xl border border-cobalt/12 bg-pure aspect-[4/5]">
+              <img
+                src="09029BAD-4A44-4093-9BCC-21D099FB0F32.jpg"
+                alt="Nuestras primeras galletas de prueba con amigos en Vellise"
+                class="w-full h-full object-cover block"
+              />
+            </div>
+            <figcaption class="mt-3 text-center lg:text-left text-xs text-navy/80 leading-relaxed">
+              Nuestras primeras galletas de prueba con amigos: el momento en que la idea dejó de ser solo nuestra para convertirse en algo real.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 6: CONTACTO ==================== -->
+    <section id="view-contacto" class="view-section bg-pure py-10 sm:py-20 px-4 sm:px-8">
+      <div class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <span class="inline-block px-4 py-1 rounded-full bg-ice text-cobalt text-xs font-bold uppercase tracking-widest">
+            Contacto
+          </span>
+          <h1 class="font-seriftitle font-bold text-3xl sm:text-4xl text-navy">
+            Escríbenos en Vellise
+          </h1>
+          <p class="text-sm text-navy/80 leading-relaxed">
+            Para pedidos especiales o consultas generales, déjanos un mensaje aquí o envía tu pedido directo desde el carrito por WhatsApp.
+          </p>
+
+          <div class="space-y-3 pt-2 text-xs sm:text-sm">
+            <div class="p-4 rounded-2xl bg-ice border border-cobalt/15">
+              <span class="block text-[10px] font-bold uppercase tracking-widest text-cobalt">Pedidos y Pagos</span>
+              <span class="font-semibold text-navy break-words">Exclusivamente por WhatsApp (+52 7351424897)</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-skytint/60">
+              <span class="block text-[10px] font-bold uppercase tracking-widest text-navy/75">Correo</span>
+              <span class="font-semibold text-navy break-all">vellisecompany@gmail.com</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 p-5 sm:p-8 rounded-3xl bg-ice/75 border border-cobalt/15">
+          <form id="contact-form" class="space-y-4">
+            <div>
+              <label for="c-name" class="block text-xs font-bold uppercase tracking-wider text-navy mb-1">Nombre</label>
+              <input id="c-name" type="text" required placeholder="Tu nombre" class="clean-input" />
+            </div>
+            <div>
+              <label for="c-email" class="block text-xs font-bold uppercase tracking-wider text-navy mb-1">Correo electrónico</label>
+              <input id="c-email" type="email" required placeholder="tu@correo.com" class="clean-input" />
+            </div>
+            <div>
+              <label for="c-msg" class="block text-xs font-bold uppercase tracking-wider text-navy mb-1">Mensaje</label>
+              <textarea id="c-msg" rows="4" required placeholder="¿En qué te podemos ayudar?" class="clean-input resize-none"></textarea>
+            </div>
+            <button
+              type="submit"
+              class="pill-cta px-6 py-3 bg-cobalt hover:bg-navy text-pure text-xs sm:text-sm"
+            >
+              <span class="w-2 h-2 rounded-full bg-pure"></span>
+              <span>Enviar mensaje</span>
+            </button>
+            <p id="contact-feedback" class="hidden pt-2 text-xs sm:text-sm font-semibold text-navy"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       PIE DE PÁGINA MINIMALISTA
+       ======================================================================== -->
+  <footer class="bg-pure border-t border-cobalt/15 py-5 px-5 sm:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-navy/75">
+      <span class="font-seriftitle font-bold text-lg text-navy">VELLISE</span>
+      <span>Galletas Artesanales</span>
+      <button type="button" data-action="open-menu" class="font-semibold text-cobalt hover:text-navy cursor-pointer">
+        Abrir Índice &uarr;
+      </button>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MENÚ DESPLEGABLE DE TRES LÍNEAS (ÍNDICE DE VISTAS)
+       ======================================================================== -->
+  <div id="menu-overlay" class="fixed inset-0 z-50 hidden">
+    <div id="menu-backdrop" class="fixed inset-0 bg-navy/30 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
+
+    <aside
+      id="menu-drawer"
+      class="fixed left-0 top-0 w-full max-w-sm h-full bg-pure border-r border-cobalt/15 px-7 py-8 flex flex-col justify-between transform -translate-x-full transition-transform duration-400 ease-out"
+    >
+      <div class="flex items-center justify-between pb-5 border-b border-cobalt/15">
+        <span class="font-seriftitle font-bold text-xl sm:text-2xl text-navy">VELLISE &bull; ÍNDICE</span>
+        <button
+          id="close-menu-btn"
+          type="button"
+          class="min-h-[40px] px-4 py-1.5 rounded-full bg-ice hover:bg-cobalt hover:text-pure text-navy text-xs font-semibold transition-colors cursor-pointer"
+        >
+          Cerrar &times;
+        </button>
+      </div>
+
+      <nav aria-label="Índice de secciones" class="my-auto py-4 sm:py-6 space-y-2 overflow-y-auto">
+        <button
+          type="button"
+          data-nav="portada"
+          class="nav-item is-active w-full flex items-center justify-between px-4 py-3.5 rounded-2xl hover:bg-ice/75 text-left transition-colors cursor-pointer"
+        >
+          <span class="flex items-center gap-2.5 font-seriftitle font-bold text-xl text-navy">
+            <span class="nav-active-dot w-2 h-2 rounded-full bg-cobalt shrink-0"></span>
+            <span>Inicio</span>
+          </span>
+          <span class="text-xs font-bold text-cobalt/75">01</span>
+        </button>
+
+        <button
+          type="button"
+          data-nav="productos"
+          class="nav-item w-full flex items-center justify-between px-4 py-3.5 rounded-2xl hover:bg-ice/75 text-left transition-colors cursor-pointer"
+        >
+          <span class="flex items-center gap-2.5 font-seriftitle font-bold text-xl text-navy">
+            <span class="nav-active-dot w-2 h-2 rounded-full bg-cobalt shrink-0"></span>
+            <span>Productos</span>
+          </span>
+          <span class="text-xs font-bold text-cobalt/75">02</span>
+        </button>
+
+        <button
+          type="button"
+          data-nav="precios"
+          class="nav-item w-full flex items-center justify-between px-4 py-3.5 rounded-2xl hover:bg-ice/75 text-left transition-colors cursor-pointer"
+        >
+          <span class="flex items-center gap-2.5 font-seriftitle font-bold text-xl text-navy">
+            <span class="nav-active-dot w-2 h-2 rounded-full bg-cobalt shrink-0"></span>
+            <span>Precios</span>
+          </span>
+          <span class="text-xs font-bold text-cobalt/75">03</span>
+        </button>
+
+        <button
+          type="button"
+          data-nav="recomendaciones"
+          class="nav-item w-full flex items-center justify-between px-4 py-3.5 rounded-2xl hover:bg-ice/75 text-left transition-colors cursor-pointer"
+        >
+          <span class="flex items-center gap-2.5 font-seriftitle font-bold text-xl text-navy">
+            <span class="nav-active-dot w-2 h-2 rounded-full bg-cobalt shrink-0"></span>
+            <span>Recomendaciones</span>
+          </span>
+          <span class="text-xs font-bold text-cobalt/75">04</span>
+        </button>
+
+        <button
+          type="button"
+          data-nav="nosotros"
+          class="nav-item w-full flex items-center justify-between px-4 py-3.5 rounded-2xl hover:bg-ice/75 text-left transition-colors cursor-pointer"
+        >
+          <span class="flex items-center gap-2.5 font-seriftitle font-bold text-xl text-navy">
+            <span class="nav-active-dot w-2 h-2 rounded-full bg-cobalt shrink-0"></span>
+            <span>Sobre nosotros</span>
+          </span>
+          <span class="text-xs font-bold text-cobalt/75">05</span>
+        </button>
+
+        <button
+          type="button"
+          data-nav="contacto"
+          class="nav-item w-full flex items-center justify-between px-4 py-3.5 rounded-2xl hover:bg-ice/75 text-left transition-colors cursor-pointer"
+        >
+          <span class="flex items-center gap-2.5 font-seriftitle font-bold text-xl text-navy">
+            <span class="nav-active-dot w-2 h-2 rounded-full bg-cobalt shrink-0"></span>
+            <span>Contacto</span>
+          </span>
+          <span class="text-xs font-bold text-cobalt/75">06</span>
+        </button>
+      </nav>
+
+      <div class="pt-5 border-t border-cobalt/15 flex items-center justify-between text-xs text-navy/70">
+        <span>Selecciona una sección</span>
+        <span class="font-semibold text-navy">Vellise</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================================
+       CARRITO DE COMPRAS LATERAL (MINIATURAS CIRCULARES Y PAGO WHATSAPP)
+       ======================================================================== -->
+  <div id="cart-overlay" class="fixed inset-0 z-50 hidden">
+    <div id="cart-backdrop" class="fixed inset-0 bg-navy/30 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
+
+    <aside
+      id="cart-drawer"
+      class="fixed right-0 top-0 w-full max-w-md h-full bg-pure border-l border-cobalt/15 px-5 sm:px-8 py-6 sm:py-8 flex flex-col justify-between transform translate-x-full transition-transform duration-400 ease-out"
+    >
+      <div class="flex items-center justify-between pb-5 border-b border-cobalt/15">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-cobalt">Tu Pedido</span>
+          <h2 class="font-seriftitle font-bold text-2xl sm:text-3xl text-navy">Carrito Vellise</h2>
+        </div>
+        <button
+          id="close-cart-btn"
+          type="button"
+          class="min-h-[40px] px-4 py-1.5 rounded-full bg-ice hover:bg-cobalt hover:text-pure text-navy text-xs font-semibold transition-colors cursor-pointer"
+        >
+          Cerrar &times;
+        </button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto py-4 space-y-4">
+        <!-- Generado dinámicamente con miniaturas circulares en <canvas> -->
+      </div>
+
+      <div class="pt-5 border-t border-cobalt/15 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-navy/80">Total</span>
+          <span id="cart-total-price" class="font-seriftitle font-bold text-2xl text-navy">$0 <span class="text-xs font-sans">MXN</span></span>
+        </div>
+
+        <p class="text-[11px] font-medium text-navy/80 bg-ice border border-cobalt/15 px-3.5 py-2 rounded-xl text-center">
+          Pago exclusivo por WhatsApp al <strong class="text-navy">+52 7351424897</strong>.
+        </p>
+
+        <button
+          id="open-checkout-modal-btn"
+          type="button"
+          class="pill-cta w-full justify-center py-3.5 px-6 bg-cobalt hover:bg-navy text-pure text-xs sm:text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-pure"></span>
+          <span>Pagar por WhatsApp</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================================
+       MODAL DE PAGO ÚNICO POR WHATSAPP (+52 7351424897)
+       ======================================================================== -->
+  <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="order-modal-backdrop" class="fixed inset-0 bg-navy/35 backdrop-blur-xs"></div>
+
+    <div class="relative z-10 w-full max-w-md bg-pure rounded-3xl p-5 sm:p-7 shadow-xl border border-cobalt/15 text-navy my-auto">
+      <div class="flex items-start justify-between pb-4 border-b border-cobalt/15 gap-2">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-cobalt">Pago Exclusivo por WhatsApp</span>
+          <h3 class="mt-0.5 font-seriftitle font-bold text-xl sm:text-2xl text-navy">Resumen de tu Pedido</h3>
+        </div>
+        <button type="button" id="close-order-modal-btn" class="min-h-[38px] px-2 text-xs font-semibold text-navy hover:text-cobalt cursor-pointer shrink-0">
+          Cerrar &times;
+        </button>
+      </div>
+
+      <div id="order-modal-items" class="py-4 space-y-2 text-sm border-b border-cobalt/15 max-h-48 overflow-y-auto"></div>
+
+      <div class="py-4 space-y-2 text-xs">
+        <p class="font-bold uppercase tracking-wider text-navy/75">Método de pago único</p>
+        <div class="p-3 rounded-2xl bg-ice border border-cobalt/15 text-navy leading-relaxed">
+          <p class="font-bold text-navy">Exclusivamente vía WhatsApp (+52 7351424897)</p>
+          <p class="mt-1 text-navy/80">
+            Al confirmar, se abrirá WhatsApp de inmediato con el detalle completo de tu pedido para coordinar el pago y la entrega directamente con Vellise.
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-col min-[380px]:flex-row gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          id="confirm-pay-whatsapp-btn"
+          class="pill-cta flex-1 justify-center py-3 px-5 bg-cobalt hover:bg-navy text-pure text-xs"
+        >
+          <span class="w-2 h-2 rounded-full bg-pure"></span>
+          <span>Ir a WhatsApp y pagar</span>
+        </button>
+        <button
+          type="button"
+          id="cancel-order-modal-btn"
+          class="min-h-[42px] py-3 px-5 rounded-full bg-ice hover:bg-skytint text-navy text-xs font-semibold cursor-pointer"
+        >
+          Volver
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       NOTIFICACIÓN FLOTANTE (TOAST)
+       ======================================================================== -->
+  <div
+    id="toast-notification"
+    class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 flex justify-center sm:justify-end"
+  >
+    <div id="toast-pill" class="px-5 py-3 rounded-full bg-navy text-pure text-xs font-semibold shadow-lg flex items-center gap-2.5 max-w-full">
+      <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-skytint shrink-0"></span>
+      <span id="toast-message" class="truncate">Producto agregado al carrito</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: CATÁLOGO, CARRITO, WHATSAPP Y ANIMACIONES
+       ======================================================================== -->
+  <script>
+    const WHATSAPP_NUMBER = '527351424897';
+
+    // Fotografías de productos subidas por el usuario
+    const CLASSIC_PHOTO_SRC = '978a8514e07e8edca766cd2b208033fc.jpg';
+    const REDVELVET_PHOTO_SRC = 'download (18).jpeg';
+
+    let loadedClassicPhoto = document.getElementById('classic-photo-source');
+    let loadedRedVelvetPhoto = document.getElementById('redvelvet-photo-source');
+
+    const CATALOG = {
+      classic: {
+        id: 'classic',
+        name: 'Cookie Classic',
+        subtitle: 'Clásica artesanal · 100 g',
+        unitPrice: 35,
+        canvasType: 'classic',
+      },
+      redvelvet: {
+        id: 'redvelvet',
+        name: 'Red Velvet',
+        subtitle: 'Especialidad artesanal · 100 g',
+        unitPrice: 40,
+        canvasType: 'redvelvet',
+      },
+    };
+
+    function calculatePortionPricing(productId, rawQty) {
+      const product = CATALOG[productId];
+      const qty = Math.max(1, Math.floor(Number(rawQty) || 1));
+      if (!product) {
+        return {
+          qty,
+          subtotal: 0,
+          effectiveUnitPrice: 0,
+          tierLabel: '',
+          breakdownText: '',
+        };
+      }
+
+      const subtotal = qty * product.unitPrice;
+      return {
+        qty,
+        subtotal,
+        effectiveUnitPrice: product.unitPrice,
+        tierLabel: `Porción individual (100 g) · $${product.unitPrice} MXN c/u`,
+        breakdownText: `${qty} ${qty === 1 ? 'pieza' : 'piezas'}`,
+      };
+    }
+
+    const APP_STATE = {
+      activeView: 'portada',
+      quantities: {
+        classic: 1,
+        redvelvet: 1,
+      },
+      cart: {},
+    };
+
+    let toastTimer = null;
+
+    function formatMXN(amount) {
+      const num = Number(amount || 0);
+      const formatted = Number.isInteger(num)
+        ? num.toLocaleString('es-MX')
+        : num.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `$${formatted} MXN`;
+    }
+
+    function showToast(message) {
+      const toastEl = document.getElementById('toast-notification');
+      const pillEl = document.getElementById('toast-pill');
+      const dotEl = document.getElementById('toast-dot');
+      const msgEl = document.getElementById('toast-message');
+      if (!toastEl || !msgEl) return;
+
+      if (pillEl && dotEl) {
+        pillEl.classList.add('bg-navy');
+        dotEl.classList.add('bg-skytint');
+      }
+
+      msgEl.textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2500);
+    }
+
+    function renderPhotoIntoCircularCanvas(canvasEl, photoEl, fallbackBg = '#EBF0FF', zoomFactor = 1.16) {
+      if (!canvasEl) return;
+      const size = 600;
+      canvasEl.width = size;
+      canvasEl.height = size;
+      const ctx = canvasEl.getContext('2d');
+      if (!ctx) return;
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size * 0.485;
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      if (photoEl && photoEl.complete && (photoEl.naturalWidth > 0 || photoEl.width > 0)) {
+        const iw = photoEl.naturalWidth || photoEl.width || size;
+        const ih = photoEl.naturalHeight || photoEl.height || size;
+        const scale = Math.max(size / iw, size / ih) * zoomFactor;
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = cx - dw / 2;
+        const dy = cy - dh / 2;
+
+        ctx.drawImage(photoEl, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = fallbackBg;
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      ctx.restore();
+    }
+
+    function renderClassicIntoCanvas(canvasEl) {
+      const photoEl = loadedClassicPhoto || document.getElementById('classic-photo-source');
+      renderPhotoIntoCircularCanvas(canvasEl, photoEl, '#EBF0FF', 1.16);
+    }
+
+    function renderRedVelvetIntoCanvas(canvasEl) {
+      const photoEl = loadedRedVelvetPhoto || document.getElementById('redvelvet-photo-source');
+      renderPhotoIntoCircularCanvas(canvasEl, photoEl, '#EBF0FF', 1.12);
+    }
+
+    function renderAllCookieCanvases(rootEl = document) {
+      rootEl.querySelectorAll('canvas[data-cookie-canvas]').forEach((canvasEl) => {
+        const kind = canvasEl.getAttribute('data-cookie-canvas');
+        if (kind === 'redvelvet') {
+          renderRedVelvetIntoCanvas(canvasEl);
+        } else {
+          renderClassicIntoCanvas(canvasEl);
+        }
+      });
+    }
+
+    function bindPhotoAsset(domId, srcUrl, setter) {
+      const domImg = document.getElementById(domId);
+      if (domImg) {
+        setter(domImg);
+        if (domImg.complete && domImg.naturalWidth > 0) {
+          renderAllCookieCanvases();
+          return;
+        }
+        domImg.addEventListener('load', () => {
+          setter(domImg);
+          renderAllCookieCanvases();
+        });
+      }
+
+      try {
+        const img = new Image();
+        img.onload = () => {
+          setter(img);
+          renderAllCookieCanvases();
+        };
+        img.onerror = () => {
+          renderAllCookieCanvases();
+        };
+        img.src = srcUrl;
+      } catch (_err) {
+        renderAllCookieCanvases();
+      }
+    }
+
+    function loadProductPhotos() {
+      bindPhotoAsset('classic-photo-source', CLASSIC_PHOTO_SRC, (img) => {
+        loadedClassicPhoto = img;
+      });
+      bindPhotoAsset('redvelvet-photo-source', REDVELVET_PHOTO_SRC, (img) => {
+        loadedRedVelvetPhoto = img;
+      });
+    }
+
+    function openMenuDrawer() {
+      const overlay = document.getElementById('menu-overlay');
+      const backdrop = document.getElementById('menu-backdrop');
+      const drawer = document.getElementById('menu-drawer');
+      if (!overlay || !backdrop || !drawer) return;
+
+      closeCartDrawer();
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        backdrop.classList.add('opacity-100');
+        drawer.classList.remove('-translate-x-full');
+        drawer.classList.add('translate-x-0');
+      });
+    }
+
+    function closeMenuDrawer() {
+      const overlay = document.getElementById('menu-overlay');
+      const backdrop = document.getElementById('menu-backdrop');
+      const drawer = document.getElementById('menu-drawer');
+      if (!overlay || !backdrop || !drawer || overlay.classList.contains('hidden')) return;
+
+      backdrop.classList.add('opacity-0');
+      backdrop.classList.remove('opacity-100');
+      drawer.classList.add('-translate-x-full');
+      drawer.classList.remove('translate-x-0');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 320);
+    }
+
+    function navigateToView(viewKey) {
+      const targetId = `view-${viewKey}`;
+      const targetSection = document.getElementById(targetId);
+      if (!targetSection) return;
+
+      APP_STATE.activeView = viewKey;
+
+      document.querySelectorAll('.view-section').forEach((sec) => {
+        sec.classList.remove('active');
+      });
+      targetSection.classList.add('active');
+
+      document.querySelectorAll('.nav-item[data-nav]').forEach((item) => {
+        const navKey = item.getAttribute('data-nav');
+        if (navKey === viewKey) {
+          item.classList.add('is-active');
+        } else {
+          item.classList.remove('is-active');
+        }
+      });
+
+      closeMenuDrawer();
+      closeCartDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAllCookieCanvases(targetSection);
+
+      if (viewKey === 'portada') {
+        triggerVelliseEntranceMotion();
+      }
+    }
+
+    function openCartDrawer() {
+      const overlay = document.getElementById('cart-overlay');
+      const backdrop = document.getElementById('cart-backdrop');
+      const drawer = document.getElementById('cart-drawer');
+      if (!overlay || !backdrop || !drawer) return;
+
+      closeMenuDrawer();
+      renderCartUI();
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        backdrop.classList.add('opacity-100');
+        drawer.classList.remove('translate-x-full');
+        drawer.classList.add('translate-x-0');
+      });
+    }
+
+    function closeCartDrawer() {
+      const overlay = document.getElementById('cart-overlay');
+      const backdrop = document.getElementById('cart-backdrop');
+      const drawer = document.getElementById('cart-drawer');
+      if (!overlay || !backdrop || !drawer || overlay.classList.contains('hidden')) return;
+
+      backdrop.classList.add('opacity-0');
+      backdrop.classList.remove('opacity-100');
+      drawer.classList.add('translate-x-full');
+      drawer.classList.remove('translate-x-0');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 320);
+    }
+
+    function syncProductSelectorUI(productId) {
+      if (!CATALOG[productId]) return;
+      const qty = APP_STATE.quantities[productId] || 1;
+      const pricing = calculatePortionPricing(productId, qty);
+
+      const formattedSubtotal = Number.isInteger(pricing.subtotal)
+        ? pricing.subtotal.toLocaleString('es-MX')
+        : pricing.subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const label = document.getElementById(`cat-qty-${productId}`);
+      const subEl = document.getElementById(`cat-subtotal-${productId}`);
+
+      if (label) label.textContent = String(qty);
+      if (subEl) {
+        subEl.innerHTML = `$${formattedSubtotal} <span class="text-xs font-sans font-semibold">MXN</span>`;
+      }
+    }
+
+    function setProductSelectorQty(productId, exactQty) {
+      if (!CATALOG[productId]) return;
+      const next = Math.max(1, Math.min(60, Math.floor(Number(exactQty) || 1)));
+      APP_STATE.quantities[productId] = next;
+      syncProductSelectorUI(productId);
+    }
+
+    function updateProductSelector(productId, delta) {
+      if (!CATALOG[productId]) return;
+      const current = APP_STATE.quantities[productId] || 1;
+      setProductSelectorQty(productId, current + delta);
+    }
+
+    function addToCart(productId, qtyToAdd) {
+      const product = CATALOG[productId];
+      if (!product) return;
+
+      const qty = Math.max(1, Number(qtyToAdd) || 1);
+      APP_STATE.cart[productId] = (APP_STATE.cart[productId] || 0) + qty;
+      renderCartUI();
+      showToast(`${qty} × ${product.name} agregada al carrito`);
+    }
+
+    function changeCartItemQty(productId, delta) {
+      if (!APP_STATE.cart[productId]) return;
+      const updated = APP_STATE.cart[productId] + delta;
+      if (updated <= 0) {
+        delete APP_STATE.cart[productId];
+      } else {
+        APP_STATE.cart[productId] = updated;
+      }
+      renderCartUI();
+    }
+
+    function removeCartItem(productId) {
+      const product = CATALOG[productId];
+      if (!product) return;
+      delete APP_STATE.cart[productId];
+      renderCartUI();
+      showToast('Producto eliminado del carrito');
+    }
+
+    function getCartSummary() {
+      const entries = Object.entries(APP_STATE.cart)
+        .filter(([id, qty]) => CATALOG[id] && qty > 0)
+        .map(([id, qty]) => {
+          const item = CATALOG[id];
+          const subtotal = item.unitPrice * qty;
+          return {
+            ...item,
+            qty,
+            subtotal,
+            breakdownText: `${qty} ${qty === 1 ? 'pieza' : 'piezas'}`,
+          };
+        });
+
+      const totalCount = entries.reduce((acc, item) => acc + item.qty, 0);
+      const totalAmount = entries.reduce((acc, item) => acc + item.subtotal, 0);
+      return { entries, totalCount, totalAmount };
+    }
+
+    function renderCartUI() {
+      const badgeEl = document.getElementById('cart-badge');
+      const containerEl = document.getElementById('cart-items-container');
+      const totalEl = document.getElementById('cart-total-price');
+      const checkoutBtn = document.getElementById('open-checkout-modal-btn');
+
+      const { entries, totalCount, totalAmount } = getCartSummary();
+
+      if (badgeEl) badgeEl.textContent = String(totalCount);
+      if (totalEl) {
+        totalEl.innerHTML = `$${Number(totalAmount || 0).toLocaleString('es-MX')} <span class="text-xs font-sans">MXN</span>`;
+      }
+      if (checkoutBtn) {
+        checkoutBtn.disabled = entries.length === 0;
+      }
+
+      if (!containerEl) return;
+
+      if (entries.length === 0) {
+        containerEl.innerHTML = `
+          <div class="h-full min-h-[220px] flex flex-col items-center justify-center text-center px-4 py-10 rounded-3xl bg-ice/60 border border-cobalt/15">
+            <span class="text-xs font-bold uppercase tracking-widest text-cobalt">Carrito vacío</span>
+            <p class="mt-2 font-seriftitle font-bold text-2xl text-navy">Aún no has elegido tus galletas</p>
+            <p class="mt-1.5 text-xs text-navy/75 max-w-xs">
+              Explora nuestras galletas artesanales para armar tu pedido.
+            </p>
+            <div class="mt-5 flex flex-wrap justify-center gap-2.5">
+              <button
+                type="button"
+                data-nav="productos"
+                class="pill-cta px-4 py-2 bg-cobalt hover:bg-navy text-pure text-xs"
+              >
+                <span class="w-2 h-2 rounded-full bg-pure"></span>
+                <span>Ver Productos</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      containerEl.innerHTML = entries
+        .map((item) => {
+          return `
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-ice/75 border border-cobalt/15 flex items-center gap-3 sm:gap-3.5">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-pure border border-cobalt/15 p-1 shrink-0 flex items-center justify-center">
+              <canvas
+                data-cookie-canvas="${item.canvasType}"
+                width="600"
+                height="600"
+                aria-label="${item.name}"
+                class="w-full h-full rounded-full block"
+              ></canvas>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h4 class="font-seriftitle font-bold text-base sm:text-lg text-navy leading-tight truncate">${item.name}</h4>
+                  <p class="text-[11px] text-navy/70">${item.subtitle}</p>
+                </div>
+                <button
+                  type="button"
+                  data-action="cart-remove"
+                  data-product="${item.id}"
+                  aria-label="Eliminar ${item.name}"
+                  class="min-h-[32px] text-[11px] font-semibold text-cobalt hover:text-navy px-2 py-0.5 rounded-full hover:bg-pure cursor-pointer shrink-0"
+                >
+                  Quitar
+                </button>
+              </div>
+
+              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex items-center rounded-full border border-cobalt/25 bg-pure px-1.5 py-0.5">
+                  <button
+                    type="button"
+                    data-action="cart-delta"
+                    data-product="${item.id}"
+                    data-delta="-1"
+                    aria-label="Disminuir ${item.name}"
+                    class="w-8 h-8 rounded-full hover:bg-ice text-navy font-bold text-xs cursor-pointer"
+                  >
+                    &minus;
+                  </button>
+                  <span class="w-7 text-center font-bold text-xs text-navy">${item.qty}</span>
+                  <button
+                    type="button"
+                    data-action="cart-delta"
+                    data-product="${item.id}"
+                    data-delta="1"
+                    aria-label="Aumentar ${item.name}"
+                    class="w-8 h-8 rounded-full hover:bg-ice text-navy font-bold text-xs cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <span class="font-seriftitle font-bold text-base sm:text-lg text-navy">${formatMXN(item.subtotal)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        })
+        .join('');
+
+      renderAllCookieCanvases(containerEl);
+    }
+
+    function openOrderModal() {
+      const { entries, totalAmount } = getCartSummary();
+      if (entries.length === 0) {
+        showToast('Agrega al menos una galleta antes de pagar');
+        return;
+      }
+
+      const modal = document.getElementById('order-modal');
+      const itemsBox = document.getElementById('order-modal-items');
+      if (!modal || !itemsBox) return;
+
+      itemsBox.innerHTML =
+        entries
+          .map(
+            (item) => `
+            <div class="flex items-center justify-between gap-2 text-navy">
+              <span><strong>${item.qty} &times;</strong> ${item.name}</span>
+              <span class="font-semibold">${formatMXN(item.subtotal)}</span>
+            </div>
+          `
+          )
+          .join('') +
+        `
+        <div class="pt-2.5 mt-2 border-t border-cobalt/15 flex items-center justify-between font-bold text-navy">
+          <span>Total a pagar</span>
+          <span class="font-seriftitle text-xl">${formatMXN(totalAmount)}</span>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('order-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function sendOrderViaWhatsApp() {
+      const { entries, totalAmount } = getCartSummary();
+      if (entries.length === 0) {
+        showToast('Tu carrito está vacío');
+        return;
+      }
+
+      const lines = [
+        'Hola VELLISE, me gustaría realizar el siguiente pedido:',
+        '',
+        ...entries.map((item) => `• ${item.qty} x ${item.name} — ${formatMXN(item.subtotal)}`),
+        '',
+        `Total: ${formatMXN(totalAmount)}`,
+        'Quedo atento para coordinar el pago y la entrega. ¡Gracias!',
+      ];
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+      const opened = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!opened) {
+        window.location.href = url;
+      }
+      closeOrderModal();
+      showToast('Redirigiendo a WhatsApp para completar tu pago');
+    }
+
+    let velliseEntranceTimers = [];
+    let velliseIsEntering = false;
+    let velliseScrollRaf = null;
+
+    function getVerticalScrollOffset() {
+      return Math.max(
+        0,
+        window.scrollY ||
+          window.pageYOffset ||
+          document.documentElement.scrollTop ||
+          document.body.scrollTop ||
+          0
+      );
+    }
+
+    function applyVelliseScrollTransform() {
+      velliseScrollRaf = null;
+      if (velliseIsEntering) return;
+
+      const portadaEl = document.getElementById('view-portada');
+      if (!portadaEl || !portadaEl.classList.contains('active')) return;
+
+      const lines = portadaEl.querySelectorAll('.hero-wordmark-line');
+      if (!lines.length) return;
+
+      const scrollTop = getVerticalScrollOffset();
+      const progress = Math.min(scrollTop / 360, 1.35);
+      const maxShift = window.innerWidth < 420 ? 12 : window.innerWidth < 640 ? 22 : 48;
+      const shiftX = progress * maxShift;
+
+      lines.forEach((line, idx) => {
+        line.classList.add('is-scrolling');
+        const direction = idx === 1 ? 1 : -1;
+        line.style.opacity = '1';
+        line.style.transform = `translate3d(${(direction * shiftX).toFixed(2)}px, 0px, 0)`;
+      });
+    }
+
+    function scheduleVelliseScrollMotion() {
+      if (velliseScrollRaf !== null) return;
+      velliseScrollRaf = window.requestAnimationFrame(applyVelliseScrollTransform);
+    }
+
+    function triggerVelliseEntranceMotion() {
+      const portadaEl = document.getElementById('view-portada');
+      if (!portadaEl) return;
+
+      const lines = portadaEl.querySelectorAll('.hero-wordmark-line');
+      if (!lines.length) return;
+
+      velliseEntranceTimers.forEach((timerId) => clearTimeout(timerId));
+      velliseEntranceTimers = [];
+      velliseIsEntering = true;
+
+      lines.forEach((line, idx) => {
+        line.classList.remove('is-scrolling');
+        line.style.transition = 'none';
+        line.style.opacity = '0';
+        const initialX = idx === 1 ? 44 : -44;
+        line.style.transform = `translate3d(${initialX}px, 18px, 0) scale(0.97)`;
+        line.classList.add('is-entering');
+      });
+
+      void portadaEl.offsetWidth;
+
+      lines.forEach((line, idx) => {
+        const timerId = setTimeout(() => {
+          line.style.transition = '';
+          line.classList.remove('is-entering');
+          line.style.opacity = '1';
+          line.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
+
+          if (idx === lines.length - 1) {
+            const finishTimer = setTimeout(() => {
+              velliseIsEntering = false;
+              applyVelliseScrollTransform();
+            }, 860);
+            velliseEntranceTimers.push(finishTimer);
+          }
+        }, 70 + idx * 120);
+
+        velliseEntranceTimers.push(timerId);
+      });
+    }
+
+    function bindAllInteractiveControls() {
+      document.getElementById('open-menu-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        openMenuDrawer();
+      });
+
+      document.getElementById('close-menu-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeMenuDrawer();
+      });
+
+      document.getElementById('open-cart-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        openCartDrawer();
+      });
+
+      document.getElementById('close-cart-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeCartDrawer();
+      });
+
+      document.getElementById('open-checkout-modal-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        openOrderModal();
+      });
+
+      document.getElementById('close-order-modal-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeOrderModal();
+      });
+
+      document.getElementById('cancel-order-modal-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeOrderModal();
+      });
+
+      document.getElementById('confirm-pay-whatsapp-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        sendOrderViaWhatsApp();
+      });
+
+      document.getElementById('menu-backdrop')?.addEventListener('click', closeMenuDrawer);
+      document.getElementById('cart-backdrop')?.addEventListener('click', closeCartDrawer);
+      document.getElementById('order-modal-backdrop')?.addEventListener('click', closeOrderModal);
+
+      document.getElementById('contact-form')?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const nameInput = document.getElementById('c-name');
+        const feedbackEl = document.getElementById('contact-feedback');
+        const senderName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'amigo';
+
+        if (feedbackEl) {
+          feedbackEl.textContent = `¡Gracias, ${senderName}! Recibimos tu mensaje y te responderemos muy pronto.`;
+          feedbackEl.classList.remove('hidden');
+        }
+        showToast('Mensaje enviado a Vellise');
+        event.target.reset();
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('button, [data-action], [data-nav]');
+      if (!trigger) return;
+
+      const directIds = new Set([
+        'open-menu-btn',
+        'close-menu-btn',
+        'open-cart-btn',
+        'close-cart-btn',
+        'open-checkout-modal-btn',
+        'close-order-modal-btn',
+        'cancel-order-modal-btn',
+        'confirm-pay-whatsapp-btn',
+      ]);
+      if (trigger.id && directIds.has(trigger.id)) return;
+
+      const navTarget = trigger.getAttribute('data-nav');
+      if (navTarget) {
+        event.preventDefault();
+        navigateToView(navTarget);
+        return;
+      }
+
+      const action = trigger.getAttribute('data-action');
+      if (!action) return;
+
+      if (action === 'navigate') {
+        const view = trigger.getAttribute('data-view');
+        if (view) {
+          event.preventDefault();
+          navigateToView(view);
+        }
+        return;
+      }
+
+      if (action === 'open-menu') {
+        event.preventDefault();
+        openMenuDrawer();
+        return;
+      }
+
+      if (action === 'cat-qty') {
+        event.preventDefault();
+        const productId = trigger.getAttribute('data-product');
+        const delta = Number(trigger.getAttribute('data-delta') || 0);
+        updateProductSelector(productId, delta);
+        return;
+      }
+
+      if (action === 'add-cat') {
+        event.preventDefault();
+        const productId = trigger.getAttribute('data-product');
+        addToCart(productId, APP_STATE.quantities[productId] || 1);
+        return;
+      }
+
+      if (action === 'cart-delta') {
+        event.preventDefault();
+        const productId = trigger.getAttribute('data-product');
+        const delta = Number(trigger.getAttribute('data-delta') || 0);
+        changeCartItemQty(productId, delta);
+        return;
+      }
+
+      if (action === 'cart-remove') {
+        event.preventDefault();
+        const productId = trigger.getAttribute('data-product');
+        removeCartItem(productId);
+        return;
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeMenuDrawer();
+        closeCartDrawer();
+        closeOrderModal();
+      }
+    });
+
+    const onScrollHandler = () => {
+      scheduleVelliseScrollMotion();
+    };
+
+    window.addEventListener('scroll', onScrollHandler, { passive: true });
+    document.addEventListener('scroll', onScrollHandler, { passive: true });
+    window.addEventListener('touchmove', onScrollHandler, { passive: true });
+    window.addEventListener('resize', () => {
+      scheduleVelliseScrollMotion();
+    }, { passive: true });
+
+    function initVelliseApp() {
+      bindAllInteractiveControls();
+      loadProductPhotos();
+      renderAllCookieCanvases();
+      syncProductSelectorUI('classic');
+      syncProductSelectorUI('redvelvet');
+      renderCartUI();
+      triggerVelliseEntranceMotion();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initVelliseApp);
+    } else {
+      initVelliseApp();
+    }
+
+    window.addEventListener('load', () => {
+      renderAllCookieCanvases();
+    });
+  </script>
+</body>
+</html>
